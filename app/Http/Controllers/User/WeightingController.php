@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Alternative;
+use App\Models\AlternativeValue;
 use App\Models\Calculation;
 use App\Models\Criterion;
 use App\Services\MarcosService;
@@ -25,7 +26,22 @@ class WeightingController extends Controller
         $alternatives = Alternative::with('values')->orderBy('code')->get();
         $priceMode = config('spk.price_mode');
 
-        return view('user.weighting.index', compact('criteria', 'alternatives', 'priceMode'));
+        // Get unique values for each criterion (except C1 and C2) for dropdown filters
+        $filterOptions = [];
+        foreach ($criteria as $criterion) {
+            if (in_array($criterion->code, ['C1', 'C2'])) {
+                continue;
+            }
+            $values = AlternativeValue::where('criteria_id', $criterion->id)
+                ->distinct()
+                ->orderBy('raw_value')
+                ->pluck('raw_value')
+                ->map(fn($v) => (float) $v)
+                ->all();
+            $filterOptions[$criterion->code] = $values;
+        }
+
+        return view('user.weighting.index', compact('criteria', 'alternatives', 'priceMode', 'filterOptions'));
     }
 
     public function calculate(Request $request)

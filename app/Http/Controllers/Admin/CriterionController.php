@@ -17,13 +17,14 @@ class CriterionController extends Controller
 
     public function create()
     {
-        return view('admin.criteria.create');
+        $nextCode = Criterion::generateNextCode();
+        return view('admin.criteria.create', compact('nextCode'));
     }
 
     public function store(Request $request)
     {
         $data = $this->validateRequest($request);
-        $data['code'] = strtoupper($data['code']);
+        $data['code'] = strtoupper(Criterion::generateNextCode());
 
         Criterion::create($data);
 
@@ -38,7 +39,6 @@ class CriterionController extends Controller
     public function update(Request $request, Criterion $criterion)
     {
         $data = $this->validateRequest($request, $criterion->id);
-        $data['code'] = strtoupper($data['code']);
 
         $criterion->update($data);
 
@@ -55,15 +55,12 @@ class CriterionController extends Controller
     private function validateRequest(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'code' => 'required|string|max:10|unique:criteria,code'.($id ? ','.$id : ''),
             'name' => 'required|string|max:150',
             'unit' => 'nullable|string|max:30',
             'type' => 'required|in:cost,benefit',
             'direction' => 'required|in:asc,desc',
             'default_weight' => 'required|numeric|min:0|max:1',
-            'sort_order' => 'required|integer|min:1',
         ], [
-            'code.unique' => 'Kode kriteria sudah digunakan.',
             'default_weight.max' => 'Bobot tidak boleh lebih dari 1.',
         ]);
     }

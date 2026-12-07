@@ -5,8 +5,16 @@
     <div class="grid md:grid-cols-2 gap-5">
         <div>
             <label class="block text-sm font-medium text-gray-700">Kode</label>
-            <input type="text" name="code" value="{{ old('code', $criterion->code ?? '') }}" required
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+            @if ($criterion)
+                <input type="text" name="code" value="{{ $criterion->code }}" readonly
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm bg-gray-50 cursor-not-allowed">
+                <p class="mt-1 text-xs text-gray-500">Kode tidak dapat diubah setelah dibuat.</p>
+            @else
+                <div class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm bg-gray-50 px-3 py-2 font-mono text-indigo-700">
+                    {{ $nextCode ?? 'C1' }}
+                </div>
+                <p class="mt-1 text-xs text-gray-500">Kode akan digenerate otomatis ({{ $nextCode ?? 'C1' }}).</p>
+            @endif
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700">Nama Kriteria</label>
@@ -39,12 +47,7 @@
             <input type="number" step="0.00000001" min="0" max="1" name="default_weight"
                 value="{{ old('default_weight', $criterion->default_weight ?? 0) }}" required
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm">
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700">Urutan</label>
-            <input type="number" min="1" name="sort_order"
-                value="{{ old('sort_order', $criterion->sort_order ?? 1) }}" required
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm">
+            <p class="mt-1 text-xs text-gray-500">Urutan kriteria akan disortir otomatis berdasarkan bobot (tertinggi di atas).</p>
         </div>
     </div>
 

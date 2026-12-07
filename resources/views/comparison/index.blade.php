@@ -12,9 +12,25 @@
                     <h3 class="font-semibold text-gray-800">Pilih HP (2-4)</h3>
                     <p class="text-xs text-gray-500 mt-1">Centang HP yang ingin dibandingkan.</p>
                 </div>
-                <div class="p-4 grid md:grid-cols-3 gap-2">
-                    @foreach ($alternatives as $alternative)
-                        <label class="flex items-center gap-2 p-2 border rounded-md hover:bg-gray-50 cursor-pointer text-sm">
+                
+                <div class="px-4 py-3 border-b flex flex-col sm:flex-row sm:items-center gap-3">
+                    <label for="brand-filter" class="text-sm font-medium text-gray-700 whitespace-nowrap">Filter Brand:</label>
+                    <select name="brand" id="brand-filter"
+                        class="w-full sm:w-64 block rounded-md border-gray-300 shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        onchange="this.form.submit()">
+                        <option value="">Semua Brand</option>
+                        @foreach ($brands as $brand)
+                            <option value="{{ $brand }}" {{ $selectedBrand === $brand ? 'selected' : '' }}>
+                                {{ $brand }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="p-4 grid md:grid-cols-3 gap-2" id="alternatives-list">
+                    @foreach ($filteredAlternatives as $alternative)
+                        <label class="flex items-center gap-2 p-2 border rounded-md hover:bg-gray-50 cursor-pointer text-sm"
+                            data-brand="{{ $alternative->brand ?? '' }}">
                             <input type="checkbox" name="alternatives[]" value="{{ $alternative->code }}"
                                 {{ in_array($alternative->code, old('alternatives', $selectedCodes), true) ? 'checked' : '' }}
                                 class="rounded border-gray-300 text-indigo-600 shadow-sm">
@@ -26,6 +42,13 @@
                         </label>
                     @endforeach
                 </div>
+                
+                @if ($filteredAlternatives->isEmpty())
+                    <div class="px-4 py-4 text-center text-gray-500">
+                        Tidak ada HP untuk brand "{{ $selectedBrand }}".
+                    </div>
+                @endif
+
                 @error('alternatives')
                     <p class="px-4 pb-3 text-sm text-red-600">{{ $message }}</p>
                 @enderror
