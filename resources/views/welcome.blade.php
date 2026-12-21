@@ -31,9 +31,7 @@
                             <a href="#criteria" class="text-gray-600 hover:text-indigo-600 transition text-sm font-medium">Kriteria</a>
                             @if (Route::has('login'))
                                 <a href="{{ route('login') }}" class="text-gray-600 hover:text-indigo-600 transition text-sm font-medium">Masuk</a>
-                                @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">Daftar</a>
-                                @endif
+
                             @endif
                         </div>
                     </div>
@@ -62,9 +60,6 @@
                             @if (Route::has('login'))
                                 <a href="{{ route('login') }}" class="px-8 py-4 bg-white text-indigo-700 rounded-xl text-lg font-semibold hover:bg-indigo-50 transition shadow-lg">
                                     Mulai Sekarang
-                                </a>
-                                <a href="{{ route('register') }}" class="px-8 py-4 bg-indigo-700 text-white rounded-xl text-lg font-semibold hover:bg-indigo-600 transition border border-indigo-500">
-                                    Buat Akun
                                 </a>
                             @else
                                 <a href="#" class="px-8 py-4 bg-white text-indigo-700 rounded-xl text-lg font-semibold hover:bg-indigo-50 transition shadow-lg">
@@ -120,8 +115,8 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                             </div>
-                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Bobot dari Kuesioner Ahli</h3>
-                            <p class="text-gray-600">Bobot kriteria dihitung dari data kuesioner nyata (SS, S, C, TS, STS) untuk memastikan prioritas sesuai kebutuhan pengguna.</p>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Prioritas Sesuai Keinginan</h3>
+                            <p class="text-gray-600">Atur prioritas tiap kriteria 0-100% sesuai kebutuhan. Sistem menormalisasi bobot otomatis sebelum dihitung.</p>
                         </div>
 
                         <div class="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition border border-gray-100">
@@ -140,8 +135,8 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
                                 </svg>
                             </div>
-                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Perbandingan Langsung</h3>
-                            <p class="text-gray-600">Bandingkan 2-4 smartphone berdampingan dengan detail nilai mentah, skor 1-5, dan indikator keunggulan per kriteria. Filter by brand tersedia.</p>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Pilih & Hitung Langsung</h3>
+                            <p class="text-gray-600">Pilih minimal 3 smartphone (tanpa batas), atur prioritas kriteria, lalu langsung dapatkan peringkat MARCOS.</p>
                         </div>
 
                         <div class="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition border border-gray-100">
@@ -263,8 +258,8 @@
                             <a href="{{ route('login') }}" class="px-8 py-4 bg-white text-indigo-700 rounded-xl text-lg font-semibold hover:bg-indigo-50 transition shadow-lg">
                                 Masuk ke Dashboard
                             </a>
-                            <a href="{{ route('register') }}" class="px-8 py-4 bg-indigo-700 text-white rounded-xl text-lg font-semibold hover:bg-indigo-600 transition border border-indigo-500">
-                                Daftar Gratis
+                            <a href="{{ route('login') }}" class="px-8 py-4 bg-indigo-700 text-white rounded-xl text-lg font-semibold hover:bg-indigo-600 transition border border-indigo-500">
+                                Masuk
                             </a>
                         </div>
                     @else

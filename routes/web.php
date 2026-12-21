@@ -41,9 +41,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     Route::resource('alternatives', AdminAlternativeController::class)->except(['show']);
 
-    Route::get('questionnaire', [QuestionnaireController::class, 'index'])->name('questionnaire.index');
-    Route::get('questionnaire/edit', [QuestionnaireController::class, 'edit'])->name('questionnaire.edit');
-    Route::put('questionnaire', [QuestionnaireController::class, 'update'])->name('questionnaire.update');
+    // questionnaire routes removed from UI
 
     Route::get('calculations', [AdminCalculationController::class, 'index'])->name('calculations.index');
 });

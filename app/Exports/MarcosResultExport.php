@@ -39,7 +39,7 @@ class MarcosResultExport implements WithMultipleSheets
         ];
         if (! empty($result['filters'])) {
             $summary[] = ['HP yang memenuhi kriteria', count($result['matched_codes'] ?? [])];
-            $summary[] = ['Sumber bobot', 'Kuesioner admin'];
+            $summary[] = ['Sumber bobot', 'Prioritas user (0-100%, dinormalisasi)'];
             foreach ($result['filters'] as $code => $bounds) {
                 $name = $result['criteria_names'][$code] ?? $code;
                 $unit = $result['criteria_units'][$code] ?? '';

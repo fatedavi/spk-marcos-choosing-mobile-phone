@@ -18,7 +18,7 @@
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">Satuan</th>
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">Jenis</th>
                             <th class="px-4 py-3 text-left font-semibold text-gray-600">Arah</th>
-                            <th class="px-4 py-3 text-right font-semibold text-gray-600">Bobot Awal</th>
+                            <th class="px-4 py-3 text-right font-semibold text-gray-600">Bobot Awal (%)</th>
                             <th class="px-4 py-3 text-right font-semibold text-gray-600">Aksi</th>
                         </tr>
                     </thead>
@@ -30,7 +30,7 @@
                                 <td class="px-4 py-3">{{ $criterion->unit ?: '-' }}</td>
                                 <td class="px-4 py-3">{{ $criterion->type }}</td>
                                 <td class="px-4 py-3">{{ $criterion->direction }}</td>
-                                <td class="px-4 py-3 text-right">{{ number_format((float) $criterion->default_weight, 6) }}</td>
+                                <td class="px-4 py-3 text-right">{{ number_format((float) $criterion->default_weight * 100, 2) }}%</td>
                                 <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                                     <a href="{{ route('admin.sub-criteria.index', $criterion) }}" class="text-sky-600 hover:underline">Subkriteria</a>
                                     <a href="{{ route('admin.criteria.edit', $criterion) }}" class="text-indigo-600 hover:underline">Edit</a>

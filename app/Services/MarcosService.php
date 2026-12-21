@@ -12,8 +12,8 @@ class MarcosService
     public function calculate(array $matrix, array $weights, array $types): array
     {
         $n = count($types);
-        if (count($matrix) < 2 || count($weights) !== $n) {
-            throw new \InvalidArgumentException('Minimal 2 alternatif dan data bobot/jenis kriteria harus konsisten.');
+        if (count($matrix) < 3 || count($weights) !== $n) {
+            throw new \InvalidArgumentException('Minimal 3 alternatif dan data bobot/jenis kriteria harus konsisten.');
         }
         $sumW = array_sum($weights);
         if ($sumW <= 0) {

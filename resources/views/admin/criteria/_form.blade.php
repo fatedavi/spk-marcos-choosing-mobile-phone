@@ -43,11 +43,11 @@
             </select>
         </div>
         <div>
-            <label class="block text-sm font-medium text-gray-700">Bobot Awal (0 - 1)</label>
-            <input type="number" step="0.00000001" min="0" max="1" name="default_weight"
-                value="{{ old('default_weight', $criterion->default_weight ?? 0) }}" required
+            <label class="block text-sm font-medium text-gray-700">Bobot Awal (%) — maks 1,00</label>
+            <input type="number" step="0.01" min="0" max="1" name="default_weight"
+                value="{{ old('default_weight', isset($criterion) ? number_format(min((float) $criterion->default_weight * 100, 1), 2, '.', '') : '0.00') }}" required
                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm text-sm">
-            <p class="mt-1 text-xs text-gray-500">Urutan kriteria akan disortir otomatis berdasarkan bobot (tertinggi di atas).</p>
+            <p class="mt-1 text-xs text-gray-500">Isi 0–1,00 persen (contoh 0,85). Urutan otomatis mengikuti bobot tertinggi.</p>
         </div>
     </div>
 

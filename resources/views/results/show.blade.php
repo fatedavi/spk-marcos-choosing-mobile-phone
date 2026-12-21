@@ -77,22 +77,23 @@
             </div>
 
             <details class="bg-white shadow rounded-lg" open>
-                <summary class="px-5 py-4 cursor-pointer font-semibold text-gray-800">1. Bobot Kriteria (dinormalisasi)</summary>
+                <summary class="px-5 py-4 cursor-pointer font-semibold text-gray-800">1. Bobot Kriteria (prioritas user, dinormalisasi)</summary>
                 <div class="px-5 pb-5 overflow-x-auto">
                     <table class="min-w-full text-sm divide-y divide-gray-200">
                         <thead class="bg-gray-50"><tr>
                             <th class="px-3 py-2 text-left">Kode</th><th class="px-3 py-2 text-left">Kriteria</th>
-                            <th class="px-3 py-2 text-left">Jenis</th><th class="px-3 py-2 text-right">Bobot</th>
-                            <th class="px-3 py-2 text-right">Persentase</th>
+                            <th class="px-3 py-2 text-left">Jenis</th><th class="px-3 py-2 text-right">Prioritas User</th>
+                            <th class="px-3 py-2 text-right">Bobot Normalisasi</th>
                         </tr></thead>
                         <tbody>
                             @foreach ($codes as $j => $code)
+                                @php $inputPct = ($result['priority_inputs'][$code] ?? ($weights[$code] * 100)); @endphp
                                 <tr>
                                     <td class="px-3 py-2">{{ $code }}</td>
                                     <td class="px-3 py-2">{{ $result['criteria_names'][$code] ?? $code }}</td>
                                     <td class="px-3 py-2">{{ $types[$j] }}</td>
-                                    <td class="px-3 py-2 text-right">{{ $fmt($weights[$code]) }}</td>
-                                    <td class="px-3 py-2 text-right">{{ number_format($weights[$code] * 100, 4) }}%</td>
+                                    <td class="px-3 py-2 text-right">{{ number_format((float) $inputPct, 2) }}%</td>
+                                    <td class="px-3 py-2 text-right">{{ number_format($weights[$code] * 100, 2) }}%</td>
                                 </tr>
                             @endforeach
                         </tbody>

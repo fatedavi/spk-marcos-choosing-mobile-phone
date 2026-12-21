@@ -7,11 +7,12 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @include('partials.alerts')
 
-            <form method="GET" action="{{ route('comparison.index') }}" class="bg-white shadow rounded-lg overflow-x-auto">
+            <form method="POST" action="{{ route('user.weighting.calculate') }}" class="bg-white shadow rounded-lg overflow-x-auto">
+                @csrf
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-3 py-3 text-center font-semibold text-gray-600">Bandingkan</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-600">Pilih</th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Kode</th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Nama Smartphone</th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Brand</th>
@@ -43,8 +44,8 @@
                     </tbody>
                 </table>
                 <div class="px-4 py-3 border-t flex items-center gap-3">
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">Bandingkan yang Dipilih (2-4 HP)</button>
-                    <a href="{{ route('user.weighting.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm hover:bg-gray-300">Cari HP Sesuai Kriteria</a>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">Hitung MARCOS (min. 3 HP)</button>
+                    <a href="{{ route('user.weighting.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm hover:bg-gray-300">Atur Prioritas & Filter</a>
                 </div>
             </form>
         </div>

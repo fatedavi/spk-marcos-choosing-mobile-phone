@@ -13,13 +13,10 @@ class ComparisonService
         $codes = $alternatives->pluck('code')->all();
         $labels = $alternatives->mapWithKeys(fn ($alternative) => [$alternative->code => $alternative->name])->all();
         $rows = [];
-        $wins = array_fill_keys($codes, 0);
         $scoreSums = array_fill_keys($codes, 0);
-        $weightedSums = array_fill_keys($codes, 0.0);
 
         foreach ($criteria as $criterion) {
-            $raws = [];
-            $scores = [];
+            $cells = [];
 
             foreach ($alternatives as $alternative) {
                 $value = $alternative->values->firstWhere('criteria_id', $criterion->id);
@@ -28,27 +25,10 @@ class ComparisonService
                     ? (int) $value->score
                     : $this->scoreConverter->toScore($criterion, $raw);
 
-                $raws[$alternative->code] = $raw;
-                $scores[$alternative->code] = $score;
                 $scoreSums[$alternative->code] += $score;
-                $weightedSums[$alternative->code] += $score * (float) $criterion->default_weight;
-            }
-
-            $bestRaw = $criterion->type === 'cost' ? min($raws) : max($raws);
-            $bestCount = collect($raws)->filter(fn ($raw) => abs($raw - $bestRaw) < 0.000001)->count();
-            $cells = [];
-
-            foreach ($codes as $code) {
-                $isBest = abs($raws[$code] - $bestRaw) < 0.000001;
-
-                if ($isBest) {
-                    $wins[$code]++;
-                }
-
-                $cells[$code] = [
-                    'raw' => $raws[$code],
-                    'score' => $scores[$code],
-                    'state' => $isBest ? ($bestCount > 1 ? 'sama' : 'unggul') : '',
+                $cells[$alternative->code] = [
+                    'raw' => $raw,
+                    'score' => $score,
                 ];
             }
 
@@ -64,13 +44,8 @@ class ComparisonService
 
         $count = max($criteria->count(), 1);
         $summary = [];
-
         foreach ($codes as $code) {
-            $summary[$code] = [
-                'average' => $scoreSums[$code] / $count,
-                'wins' => $wins[$code],
-                'weighted' => $weightedSums[$code],
-            ];
+            $summary[$code] = ['average' => $scoreSums[$code] / $count];
         }
 
         return [

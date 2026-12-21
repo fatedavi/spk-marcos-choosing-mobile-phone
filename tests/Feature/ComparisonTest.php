@@ -30,43 +30,38 @@ class ComparisonTest extends TestCase
         $response->assertOk();
         $response->assertSee('name="alternatives[]"', false);
         $response->assertSee('value="A32"', false);
-        $response->assertSee('Bandingkan HP');
+        $response->assertSee('Hitung MARCOS');
+        $response->assertDontSee('Unggul');
     }
 
-    public function test_perbandingan_menampilkan_nilai_skor_dan_ringkasan(): void
+    public function test_perbandingan_minimal_tiga_hp_dan_tanpa_label_unggul(): void
     {
         $this->seed(DatabaseSeeder::class);
         $user = User::factory()->create(['role' => 'user']);
 
         $response = $this->actingAs($user)->get(route('comparison.index', [
-            'alternatives' => ['A3', 'A22'],
+            'alternatives' => ['A3', 'A22', 'A1'],
         ]));
 
         $response->assertOk();
         $response->assertSee('RedMagic 11 Pro');
         $response->assertSee('Infinix GT 20 Pro');
-        $response->assertSee('Rp 19.999.000');
-        $response->assertSee('skor 5');
-        $response->assertSee('Unggul');
-        $response->assertSee('Skor terbobot');
-        $response->assertSee('Hitung MARCOS untuk HP Terpilih');
+        $response->assertSee('Hitung MARCOS');
+        $response->assertDontSee('Unggul');
+        $response->assertDontSee('Kriteria terbaik');
     }
 
-    public function test_unggul_ditentukan_dari_jenis_kriteria(): void
+    public function test_service_mengembalikan_nilai_tanpa_status_pemenang(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $criteria = Criterion::orderBy('sort_order')->get();
-        $selected = Alternative::with('values')->whereIn('code', ['A3', 'A22'])->get();
+        $selected = Alternative::with('values')->whereIn('code', ['A3', 'A22', 'A1'])->get();
         $result = app(ComparisonService::class)->build($criteria, $selected);
 
         $price = collect($result['rows'])->firstWhere('code', 'C1');
-        $this->assertSame('unggul', $price['cells']['A22']['state']);
-        $this->assertSame('', $price['cells']['A3']['state']);
-
-        $antutu = collect($result['rows'])->firstWhere('code', 'C2');
-        $this->assertSame('unggul', $antutu['cells']['A3']['state']);
-        $this->assertSame('', $antutu['cells']['A22']['state']);
+        $this->assertArrayNotHasKey('state', $price['cells']['A22']);
+        $this->assertArrayHasKey('raw', $price['cells']['A22']);
         $this->assertSame(8, collect($result['rows'])->count());
     }
 
@@ -75,15 +70,11 @@ class ComparisonTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $user = User::factory()->create(['role' => 'user']);
 
-        $this->actingAs($user)->get(route('comparison.index', ['alternatives' => ['A1']]))
+        $this->actingAs($user)->get(route('comparison.index', ['alternatives' => ['A1', 'A2']]))
             ->assertSessionHasErrors('alternatives');
 
         $this->actingAs($user)->get(route('comparison.index', [
-            'alternatives' => ['A1', 'A2', 'A3', 'A4', 'A5'],
-        ]))->assertSessionHasErrors('alternatives');
-
-        $this->actingAs($user)->get(route('comparison.index', [
-            'alternatives' => ['A1', 'XXX'],
+            'alternatives' => ['A1', 'XXX', 'A2'],
         ]))->assertSessionHasErrors('alternatives.1');
     }
 
@@ -93,11 +84,11 @@ class ComparisonTest extends TestCase
         $user = User::factory()->create(['role' => 'user']);
 
         $response = $this->actingAs($user)->post(route('user.weighting.calculate'), [
-            'alternatives' => ['A3', 'A22'],
+            'alternatives' => ['A3', 'A22', 'A1'],
         ]);
 
         $calculation = Calculation::firstOrFail();
         $response->assertRedirect(route('results.show', $calculation));
-        $this->assertSame(['A22', 'A3'], $calculation->result['matched_codes']);
+        $this->assertSame(['A1', 'A22', 'A3'], $calculation->result['matched_codes']);
     }
 }

@@ -49,28 +49,33 @@ class WeightingController extends Controller
         $criteria = Criterion::orderBy('sort_order')->get();
         $codes = $criteria->pluck('code')->all();
         $rules = [
-            'alternatives' => 'required|array|min:2',
+            'alternatives' => 'required|array|min:3',
             'filters' => 'nullable|array',
+            'weights' => 'nullable|array',
         ];
         foreach ($codes as $code) {
             $rules['filters.'.$code] = 'nullable|array';
             $rules['filters.'.$code.'.min'] = 'nullable|numeric|min:0';
             $rules['filters.'.$code.'.max'] = 'nullable|numeric|min:0';
+            $rules['weights.'.$code] = 'nullable|numeric|min:0|max:100';
         }
         $data = $request->validate($rules, [
-            'alternatives.min' => 'Minimal pilih 2 alternatif untuk dibandingkan.',
+            'alternatives.min' => 'Minimal pilih 3 alternatif untuk dibandingkan.',
             'filters.*.min.numeric' => 'Batas minimum harus berupa angka.',
             'filters.*.min.min' => 'Batas minimum tidak boleh negatif.',
             'filters.*.max.numeric' => 'Batas maksimum harus berupa angka.',
             'filters.*.max.min' => 'Batas maksimum tidak boleh negatif.',
+            'weights.*.numeric' => 'Prioritas harus berupa angka.',
+            'weights.*.min' => 'Prioritas tidak boleh kurang dari 0%.',
+            'weights.*.max' => 'Prioritas tidak boleh lebih dari 100%.',
         ]);
 
         $selected = Alternative::with('values')
             ->whereIn('code', $data['alternatives'])
             ->orderBy('code')->get();
 
-        if ($selected->count() < 2) {
-            return back()->withErrors(['alternatives' => 'Minimal pilih 2 alternatif yang valid.'])->withInput();
+        if ($selected->count() < 3) {
+            return back()->withErrors(['alternatives' => 'Minimal pilih 3 alternatif yang valid.'])->withInput();
         }
 
         $filters = collect($codes)
@@ -116,22 +121,24 @@ class WeightingController extends Controller
             return true;
         })->values();
 
-        if ($matched->count() < 2) {
+        if ($matched->count() < 3) {
             return back()->withErrors([
-                'filters' => 'Hanya '.$matched->count().' HP yang cocok dengan kriteria. Minimal 2 HP diperlukan untuk perhitungan MARCOS. Longgarkan batas kriteria.',
+                'filters' => 'Hanya '.$matched->count().' HP yang cocok dengan kriteria. Minimal 3 HP diperlukan untuk perhitungan MARCOS. Longgarkan batas kriteria.',
             ])->withInput();
         }
 
-        $defaultWeights = $criteria->mapWithKeys(fn (Criterion $criterion) => [
-            $criterion->code => (float) $criterion->default_weight,
-        ])->all();
+        $priorityInputs = $criteria->mapWithKeys(function (Criterion $criterion) use ($data) {
+            $raw = $data['weights'][$criterion->code] ?? null;
+            $value = ($raw === null || $raw === '') ? (float) $criterion->default_weight * 100 : (float) $raw;
+            return [$criterion->code => $value];
+        })->all();
 
-        if (array_sum($defaultWeights) <= 0) {
-            return back()->withErrors(['filters' => 'Bobot kuesioner belum tersedia. Hubungi admin untuk mengatur kuesioner.'])->withInput();
+        if (array_sum($priorityInputs) <= 0) {
+            return back()->withErrors(['weights' => 'Total prioritas harus lebih dari 0%.'])->withInput();
         }
 
         try {
-            $weights = $this->weightService->normalize($defaultWeights);
+            $weights = $this->weightService->normalize($priorityInputs);
             $priceMode = array_key_exists('C1', $filters) ? 'raw_cost' : config('spk.price_mode');
             $built = $this->matrixBuilder->build($criteria, $matched, $priceMode);
             $output = $this->marcos->calculate($built['matrix'], array_values($weights), $built['types']);
@@ -151,7 +158,8 @@ class WeightingController extends Controller
                 'criteria_units' => $criteria->pluck('unit', 'code')->all(),
                 'filters' => $filters,
                 'matched_codes' => $matched->pluck('code')->all(),
-                'weight_source' => 'excel_fixed',
+                'weight_source' => 'user_priority_percent',
+                'priority_inputs' => $priorityInputs,
             ],
         ]);
 

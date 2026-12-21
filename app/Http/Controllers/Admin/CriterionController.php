@@ -54,14 +54,19 @@ class CriterionController extends Controller
 
     private function validateRequest(Request $request, ?int $id = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:150',
             'unit' => 'nullable|string|max:30',
             'type' => 'required|in:cost,benefit',
             'direction' => 'required|in:asc,desc',
             'default_weight' => 'required|numeric|min:0|max:1',
         ], [
-            'default_weight.max' => 'Bobot tidak boleh lebih dari 1.',
+            'default_weight.max' => 'Bobot awal tidak boleh lebih dari 1%.',
+            'default_weight.min' => 'Bobot tidak boleh kurang dari 0%.',
         ]);
+
+        $data['default_weight'] = ((float) $data['default_weight']) / 100;
+
+        return $data;
     }
 }
