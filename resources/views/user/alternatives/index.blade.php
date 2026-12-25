@@ -45,7 +45,7 @@
                 </table>
                 <div class="px-4 py-3 border-t flex items-center gap-3">
                     <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">Hitung MARCOS (min. 3 HP)</button>
-                    <a href="{{ route('user.weighting.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm hover:bg-gray-300">Atur Prioritas & Filter</a>
+                    <a href="{{ route('user.weighting.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm hover:bg-gray-300">Atur Prioritas</a>
                 </div>
             </form>
         </div>

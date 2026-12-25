@@ -27,7 +27,7 @@
                 <div class="bg-white shadow rounded-lg p-5">
                     <h3 class="font-semibold text-gray-800">Kriteria yang Diminta</h3>
                     <p class="text-xs text-gray-500 mt-1">
-                        {{ count($result['matched_codes'] ?? []) }} HP memenuhi kriteria. Peringkat menggunakan bobot kuesioner admin.
+                        {{ count($result['matched_codes'] ?? []) }} HP memenuhi kriteria. Peringkat menggunakan prioritas yang Anda atur.
                     </p>
                     <div class="mt-4 flex flex-wrap gap-2">
                         @foreach ($filters as $code => $bounds)

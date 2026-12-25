@@ -24,7 +24,7 @@ body {
 
 /* App shell */
 .app-shell { min-height: 100vh; background: var(--paper); }
-.app-topbar { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.app-topbar { position: relative; z-index: 50; background: rgba(255,255,255,.82); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .app-header { background: linear-gradient(120deg, var(--moss), var(--ink)); color: #f3f5ef; border-bottom: 1px solid rgba(184,240,106,.18); }
 .app-header .page-description { color: #b8c2b9; }
 .app-header a, .app-header button { border-color: rgba(184,240,106,.4) !important; }
