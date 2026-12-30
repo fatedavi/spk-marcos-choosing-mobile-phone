@@ -11,19 +11,30 @@ class CriterionController extends Controller
     public function index()
     {
         $criteria = Criterion::orderBy('sort_order')->get();
+        $totalWeight = $criteria->sum(fn (Criterion $criterion) => (float) $criterion->default_weight * 100);
 
-        return view('admin.criteria.index', compact('criteria'));
+        return view('admin.criteria.index', compact('criteria', 'totalWeight'));
     }
 
     public function create()
     {
         $nextCode = Criterion::generateNextCode();
-        return view('admin.criteria.create', compact('nextCode'));
+        $otherWeightTotal = (float) Criterion::sum('default_weight') * 100;
+
+        return view('admin.criteria.create', compact('nextCode', 'otherWeightTotal'));
     }
 
     public function store(Request $request)
     {
         $data = $this->validateRequest($request);
+        $otherWeightTotal = (float) Criterion::sum('default_weight') * 100;
+        $error = $this->totalError((float) $data['default_weight'] * 100, $otherWeightTotal);
+
+        if ($error) {
+            return redirect()->route('admin.criteria.create')
+                ->withErrors(['default_weight' => $error])->withInput();
+        }
+
         $data['code'] = strtoupper(Criterion::generateNextCode());
 
         Criterion::create($data);
@@ -33,12 +44,21 @@ class CriterionController extends Controller
 
     public function edit(Criterion $criterion)
     {
-        return view('admin.criteria.edit', compact('criterion'));
+        $otherWeightTotal = (float) Criterion::where('id', '!=', $criterion->id)->sum('default_weight') * 100;
+
+        return view('admin.criteria.edit', compact('criterion', 'otherWeightTotal'));
     }
 
     public function update(Request $request, Criterion $criterion)
     {
         $data = $this->validateRequest($request, $criterion->id);
+        $otherWeightTotal = (float) Criterion::where('id', '!=', $criterion->id)->sum('default_weight') * 100;
+        $error = $this->totalError((float) $data['default_weight'] * 100, $otherWeightTotal);
+
+        if ($error) {
+            return redirect()->route('admin.criteria.edit', $criterion)
+                ->withErrors(['default_weight' => $error])->withInput();
+        }
 
         $criterion->update($data);
 
@@ -68,5 +88,19 @@ class CriterionController extends Controller
         $data['default_weight'] = ((float) $data['default_weight']) / 100;
 
         return $data;
+    }
+
+    private function totalError(float $newPercent, float $otherPercent): ?string
+    {
+        $total = $newPercent + $otherPercent;
+
+        return $total > 100 + 0.000001
+            ? 'Total bobot awal tidak boleh lebih dari 100% (total '.$this->fmt($total).'%). Kurangi bobot kriteria.'
+            : null;
+    }
+
+    private function fmt(float $value): string
+    {
+        return number_format($value, 2, ',', '.');
     }
 }

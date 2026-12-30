@@ -48,7 +48,9 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
 Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(function () {
     Route::get('alternatives', [UserAlternativeController::class, 'index'])->name('alternatives.index');
+    Route::post('alternatives/select', [UserAlternativeController::class, 'select'])->name('alternatives.select');
     Route::get('weighting', [WeightingController::class, 'index'])->name('weighting.index');
+    Route::post('weighting/priorities', [WeightingController::class, 'storePriorities'])->name('weighting.priorities');
     Route::post('weighting/calculate', [WeightingController::class, 'calculate'])->name('weighting.calculate');
 });
 

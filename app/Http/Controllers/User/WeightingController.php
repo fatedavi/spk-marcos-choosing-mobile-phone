@@ -24,56 +24,80 @@ class WeightingController extends Controller
     {
         $criteria = Criterion::orderBy('sort_order')->get();
         $priceMode = config('spk.price_mode');
+        $selectedWeights = session('marcos_weights', []);
 
-        return view('user.weighting.index', compact('criteria', 'priceMode'));
+        return view('user.weighting.index', compact('criteria', 'priceMode', 'selectedWeights'));
     }
 
-    public function calculate(Request $request)
+    public function storePriorities(Request $request)
     {
         $criteria = Criterion::orderBy('sort_order')->get();
         $codes = $criteria->pluck('code')->all();
-        $alternativeCodes = Alternative::pluck('code')->all();
 
-        $rules = [
-            'alternatives' => 'nullable|array|min:3',
-            'alternatives.*' => Rule::in($alternativeCodes),
-            'weights' => 'nullable|array',
-        ];
+        $rules = ['weights' => 'nullable|array'];
         foreach ($codes as $code) {
             $rules['weights.'.$code] = 'nullable|numeric|min:0|max:100';
         }
 
         $data = $request->validate($rules, [
-            'alternatives.min' => 'Minimal pilih 3 alternatif untuk dibandingkan.',
-            'alternatives.*.in' => 'HP yang dipilih tidak valid.',
             'weights.*.numeric' => 'Prioritas harus berupa angka.',
             'weights.*.min' => 'Prioritas tidak boleh kurang dari 0%.',
             'weights.*.max' => 'Prioritas tidak boleh lebih dari 100%.',
         ]);
 
-        if (! empty($data['alternatives'])) {
-            $selected = Alternative::with('values')
-                ->whereIn('code', $data['alternatives'])
-                ->orderBy('code')->get();
-        } else {
-            $selected = Alternative::with('values')->orderBy('code')->get();
+        $priorityInputs = $this->collectPriorities($criteria, $data['weights'] ?? []);
+        $total = array_sum($priorityInputs);
+
+        if ($total <= 0) {
+            return redirect()->route('user.weighting.index')
+                ->withErrors(['weights' => 'Total prioritas harus lebih dari 0%.'])->withInput();
         }
+
+        if ($total > 100 + 0.000001) {
+            return redirect()->route('user.weighting.index')
+                ->withErrors(['weights' => 'Total prioritas tidak boleh lebih dari 100%.'])->withInput();
+        }
+
+        $request->session()->put('marcos_weights', $priorityInputs);
+
+        return redirect()->route('comparison.index')
+            ->with('success', 'Prioritas tersimpan. Pilih minimal 3 HP untuk menghitung MARCOS.');
+    }
+
+    public function calculate(Request $request)
+    {
+        $criteria = Criterion::orderBy('sort_order')->get();
+        $alternativeCodes = Alternative::pluck('code')->all();
+
+        $data = $request->validate([
+            'alternatives' => 'required|array|min:3',
+            'alternatives.*' => Rule::in($alternativeCodes),
+        ], [
+            'alternatives.required' => 'Pilih minimal 3 HP untuk dibandingkan.',
+            'alternatives.min' => 'Pilih minimal 3 HP untuk dibandingkan.',
+            'alternatives.*.in' => 'HP yang dipilih tidak valid.',
+        ]);
+
+        $priorityInputs = $this->collectPriorities($criteria, session('marcos_weights', []));
+        if (empty(session('marcos_weights'))) {
+            return redirect()->route('user.weighting.index')
+                ->withErrors(['weights' => 'Atur prioritas kriteria terlebih dahulu.']);
+        }
+
+        $total = array_sum($priorityInputs);
+        if ($total <= 0 || $total > 100 + 0.000001) {
+            return redirect()->route('user.weighting.index')
+                ->withErrors(['weights' => 'Total prioritas harus lebih dari 0% dan tidak lebih dari 100%.']);
+        }
+
+        $selected = Alternative::with('values')
+            ->whereIn('code', $data['alternatives'])
+            ->orderBy('code')->get();
 
         if ($selected->count() < 3) {
             return back()->withErrors([
                 'alternatives' => 'Minimal 3 HP diperlukan untuk perhitungan MARCOS.',
             ])->withInput();
-        }
-
-        $priorityInputs = $criteria->mapWithKeys(function (Criterion $criterion) use ($data) {
-            $raw = $data['weights'][$criterion->code] ?? null;
-            $value = ($raw === null || $raw === '') ? (float) $criterion->default_weight * 100 : (float) $raw;
-
-            return [$criterion->code => $value];
-        })->all();
-
-        if (array_sum($priorityInputs) <= 0) {
-            return back()->withErrors(['weights' => 'Total prioritas harus lebih dari 0%.'])->withInput();
         }
 
         try {
@@ -104,5 +128,14 @@ class WeightingController extends Controller
 
         return redirect()->route('results.show', $calculation)
             ->with('success', 'Perhitungan MARCOS berhasil menggunakan '.$selected->count().' HP.');
+    }
+
+    private function collectPriorities($criteria, array $inputs): array
+    {
+        return $criteria->mapWithKeys(function (Criterion $criterion) use ($inputs) {
+            $raw = $inputs[$criterion->code] ?? (float) $criterion->default_weight * 100;
+
+            return [$criterion->code => (float) $raw];
+        })->all();
     }
 }

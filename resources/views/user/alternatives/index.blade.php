@@ -7,12 +7,14 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @include('partials.alerts')
 
-            <form method="POST" action="{{ route('user.weighting.calculate') }}" class="bg-white shadow rounded-lg overflow-x-auto">
+            <form method="POST" action="{{ route('user.alternatives.select') }}" class="bg-white shadow rounded-lg overflow-x-auto" id="alternatives-select-form">
                 @csrf
                 <table class="min-w-full divide-y divide-gray-200 text-xs">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-3 py-3 text-center font-semibold text-gray-600">Pilih</th>
+                            <th class="px-3 py-3 text-center font-semibold text-gray-600">
+                                <input type="checkbox" id="select-all" class="rounded border-gray-300 text-indigo-600 shadow-sm" title="Pilih Semua">
+                            </th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Kode</th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Nama Smartphone</th>
                             <th class="px-3 py-3 text-left font-semibold text-gray-600">Brand</th>
@@ -26,7 +28,7 @@
                         @foreach ($alternatives as $alternative)
                             <tr>
                                 <td class="px-3 py-3 text-center">
-                                    <input type="checkbox" name="alternatives[]" value="{{ $alternative->code }}" class="rounded border-gray-300 text-indigo-600 shadow-sm">
+                                    <input type="checkbox" name="alternatives[]" value="{{ $alternative->code }}" class="alt-check rounded border-gray-300 text-indigo-600 shadow-sm">
                                 </td>
                                 <td class="px-3 py-3 font-medium">{{ $alternative->code }}</td>
                                 <td class="px-3 py-3 whitespace-nowrap">{{ $alternative->name }}</td>
@@ -43,11 +45,36 @@
                         @endforeach
                     </tbody>
                 </table>
+                @error('alternatives')
+                    <p class="px-4 py-2 text-sm text-red-600">{{ $message }}</p>
+                @enderror
                 <div class="px-4 py-3 border-t flex items-center gap-3">
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">Hitung MARCOS (min. 3 HP)</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed" id="select-btn" disabled>Pilih HP Ini (min. 3)</button>
                     <a href="{{ route('user.weighting.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm hover:bg-gray-300">Atur Prioritas</a>
                 </div>
             </form>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const checks = Array.from(document.querySelectorAll('.alt-check'));
+            const selectAll = document.getElementById('select-all');
+            const selectBtn = document.getElementById('select-btn');
+
+            function sync() {
+                const checked = checks.filter(c => c.checked).length;
+                selectAll.checked = checks.length > 0 && checked === checks.length;
+                selectAll.indeterminate = checked > 0 && !selectAll.checked;
+                selectBtn.disabled = checked < 3;
+            }
+
+            selectAll.addEventListener('change', () => {
+                checks.forEach(c => { c.checked = selectAll.checked; });
+                sync();
+            });
+            checks.forEach(c => c.addEventListener('change', sync));
+            sync();
+        })();
+    </script>
 </x-app-layout>

@@ -45,6 +45,19 @@
                         @endforelse
                     </tbody>
                 </table>
+                @php $totalWeight = round((float) ($totalWeight ?? 0), 2); @endphp
+                <div class="px-4 py-3 border-t text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2
+                    {{ $totalWeight > 100 ? 'bg-red-50 text-red-700' : ($totalWeight < 100 ? 'bg-yellow-50 text-yellow-800' : 'bg-green-50 text-green-800') }}">
+                    <div>
+                        <strong>Total Bobot Awal: {{ number_format($totalWeight, 2, ',', '.') }}% / 100%</strong>
+                        @if ($totalWeight < 100)
+                            <span class="block text-xs mt-0.5">Belum penuh 100% (kurang {{ number_format(100 - $totalWeight, 2, ',', '.') }}%). Sesuaikan bobot kriteria.</span>
+                        @elseif ($totalWeight > 100)
+                            <span class="block text-xs mt-0.5">Melebihi 100% (lebih {{ number_format($totalWeight - 100, 2, ',', '.') }}%). Total tidak boleh lebih dari 100%.</span>
+                        @endif
+                    </div>
+                    <a href="{{ route('admin.criteria.create') }}" class="text-xs underline">Tambah Kriteria</a>
+                </div>
             </div>
         </div>
     </div>

@@ -4,16 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Alternative;
 use App\Models\Criterion;
-use App\Services\ComparisonService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class ComparisonController extends Controller
 {
-    public function __construct(private ComparisonService $comparison) {}
-
     public function index(Request $request)
     {
+        if (! is_array(session('marcos_weights')) || session('marcos_weights') === []) {
+            return redirect()->route('user.weighting.index')
+                ->withErrors(['weights' => 'Atur prioritas kriteria terlebih dahulu sebelum memilih HP.']);
+        }
+
         $criteria = Criterion::orderBy('sort_order')->get();
         $alternatives = Alternative::with('values')->orderBy('code')->get();
 
@@ -25,13 +27,12 @@ class ComparisonController extends Controller
             ->all();
 
         $selectedCodes = $request->validate([
-            'alternatives' => 'nullable|array|min:3',
+            'alternatives' => 'nullable|array',
             'alternatives.*' => Rule::in($alternatives->pluck('code')->all()),
             'brand' => 'nullable|string',
         ], [
-            'alternatives.min' => 'Pilih minimal 3 HP untuk dibandingkan.',
             'alternatives.*.in' => 'HP yang dipilih tidak valid.',
-        ])['alternatives'] ?? [];
+        ])['alternatives'] ?? session('marcos_selected', []);
 
         $selectedBrand = $request->get('brand');
 
@@ -40,12 +41,19 @@ class ComparisonController extends Controller
             $filteredAlternatives = $filteredAlternatives->where('brand', $selectedBrand);
         }
 
-        $selected = $filteredAlternatives
-            ->filter(fn (Alternative $alternative) => in_array($alternative->code, $selectedCodes, true))
-            ->values();
+        $priorityInputs = [];
+        foreach ($criteria as $criterion) {
+            $priorityInputs[$criterion->code] = (float) (session('marcos_weights')[$criterion->code] ?? (float) $criterion->default_weight * 100);
+        }
 
-        $result = $selected->count() >= 3 ? $this->comparison->build($criteria, $selected) : null;
-
-        return view('comparison.index', compact('criteria', 'alternatives', 'filteredAlternatives', 'selectedCodes', 'selectedBrand', 'brands', 'result'));
+        return view('comparison.index', compact(
+            'criteria',
+            'alternatives',
+            'filteredAlternatives',
+            'selectedCodes',
+            'selectedBrand',
+            'brands',
+            'priorityInputs'
+        ));
     }
 }

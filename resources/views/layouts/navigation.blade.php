@@ -13,8 +13,11 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Beranda') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('user.weighting.index')" :active="request()->routeIs('user.weighting*')">
+                        {{ __('Atur Prioritas') }}
+                    </x-nav-link>
                     <x-nav-link :href="route('comparison.index')" :active="request()->routeIs('comparison.*')">
-                        {{ __('Pilih & Hitung') }}
+                        {{ __('Pilih HP') }}
                     </x-nav-link>
 
                     @if (Auth::user()->isAdmin())
@@ -34,9 +37,6 @@
                     @else
                         <x-nav-link :href="route('user.alternatives.index')" :active="request()->routeIs('user.alternatives*')">
                             {{ __('Daftar HP') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('user.weighting.index')" :active="request()->routeIs('user.weighting*')">
-                            {{ __('Hitung MARCOS') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -82,14 +82,14 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden border-t border-[var(--line)] bg-white">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">{{ __('Beranda') }}</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('comparison.index')" :active="request()->routeIs('comparison.*')">{{ __('Pilih & Hitung') }}</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('user.weighting.index')" :active="request()->routeIs('user.weighting*')">{{ __('Atur Prioritas') }}</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('comparison.index')" :active="request()->routeIs('comparison.*')">{{ __('Pilih HP') }}</x-responsive-nav-link>
             @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('admin.criteria.index')">{{ __('Kriteria') }}</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.alternatives.index')">{{ __('Alternatif') }}</x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.calculations.index')">{{ __('Riwayat') }}</x-responsive-nav-link>
             @else
                 <x-responsive-nav-link :href="route('user.alternatives.index')">{{ __('Daftar HP') }}</x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('user.weighting.index')">{{ __('Hitung MARCOS') }}</x-responsive-nav-link>
             @endif
         </div>
         <div class="pt-4 pb-3 border-t border-[var(--line)]">

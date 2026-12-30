@@ -1,4 +1,5 @@
-<form method="POST" action="{{ $action }}" class="bg-white shadow rounded-lg p-6 space-y-5">
+@php $otherWeightTotal = (float) ($otherWeightTotal ?? 0); @endphp
+<form method="POST" action="{{ $action }}" class="bg-white shadow rounded-lg p-6 space-y-5" id="criteria-form">
     @csrf
     @if ($criterion) @method('PUT') @endif
 
@@ -51,8 +52,48 @@
         </div>
     </div>
 
+    <div id="criteria-total-box" class="rounded-md border px-4 py-3 text-sm">
+        Total bobot awal seluruh kriteria: <strong id="criteria-total">0,00</strong>% / 100%
+        <span id="criteria-warning" class="block mt-1 text-xs"></span>
+    </div>
+
     <div class="flex gap-3">
-        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700">{{ $label }}</button>
+        <button type="submit" id="criteria-submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">{{ $label }}</button>
         <a href="{{ route('admin.criteria.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md text-sm">Batal</a>
     </div>
 </form>
+
+<script>
+    (function () {
+        const input = document.querySelector('input[name="default_weight"]');
+        const totalEl = document.getElementById('criteria-total');
+        const warningEl = document.getElementById('criteria-warning');
+        const boxEl = document.getElementById('criteria-total-box');
+        const submitEl = document.getElementById('criteria-submit');
+        const others = {{ $otherWeightTotal }};
+
+        function sync() {
+            const current = parseFloat(input.value || 0);
+            const total = Math.round((others + current) * 100) / 100;
+            totalEl.textContent = total.toFixed(2).replace('.', ',');
+            boxEl.className = 'rounded-md border px-4 py-3 text-sm';
+            warningEl.textContent = '';
+
+            if (total > 100) {
+                boxEl.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+                warningEl.textContent = 'Total tidak boleh lebih dari 100% (kelebihan ' + (total - 100).toFixed(2).replace('.', ',') + '%). Simpan dinonaktifkan.';
+                submitEl.disabled = true;
+            } else if (total < 100) {
+                boxEl.classList.add('bg-yellow-50', 'border-yellow-200', 'text-yellow-800');
+                warningEl.textContent = 'Total belum 100%, masih kurang ' + (100 - total).toFixed(2).replace('.', ',') + '%. Anda tetap bisa menyimpan.';
+                submitEl.disabled = false;
+            } else {
+                boxEl.classList.add('bg-green-50', 'border-green-200', 'text-green-800');
+                submitEl.disabled = false;
+            }
+        }
+
+        input.addEventListener('input', sync);
+        sync();
+    })();
+</script>
