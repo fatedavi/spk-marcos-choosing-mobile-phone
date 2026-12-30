@@ -59,9 +59,9 @@ class CriterionController extends Controller
             'unit' => 'nullable|string|max:30',
             'type' => 'required|in:cost,benefit',
             'direction' => 'required|in:asc,desc',
-            'default_weight' => 'required|numeric|min:0|max:1',
+            'default_weight' => 'required|numeric|min:0|max:100',
         ], [
-            'default_weight.max' => 'Bobot awal tidak boleh lebih dari 1%.',
+            'default_weight.max' => 'Bobot awal tidak boleh lebih dari 100%.',
             'default_weight.min' => 'Bobot tidak boleh kurang dari 0%.',
         ]);
 
